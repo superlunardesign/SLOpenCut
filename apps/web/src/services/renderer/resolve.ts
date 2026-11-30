@@ -359,6 +359,20 @@ function resolveTextNode({
 			propertyPath: "background.color",
 			localTime,
 		}),
+		strokeEnabled: Boolean(node.params.params["stroke.enabled"]),
+		strokeColor: resolveColorAtTime({
+			baseColor:
+				typeof node.params.params["stroke.color"] === "string"
+					? node.params.params["stroke.color"]
+					: "#000000",
+			animations: node.params.animations,
+			propertyPath: "stroke.color",
+			localTime,
+		}),
+		strokeWidth:
+			typeof node.params.params["stroke.width"] === "number"
+				? node.params.params["stroke.width"]
+				: 2,
 		effectPasses: resolveEffectPassGroups({
 			effects: node.params.effects,
 			animations: node.params.animations,

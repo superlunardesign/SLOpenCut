@@ -281,7 +281,7 @@ function readFontWeight({
 	value: unknown;
 	fallback: TextFontWeight;
 }): TextFontWeight {
-	return value === "bold" || value === "normal" ? value : fallback;
+	return value === "bold" || value === "normal" || value === "500" ? value : fallback;
 }
 
 function readFontStyle({

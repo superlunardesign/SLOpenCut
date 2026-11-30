@@ -185,7 +185,7 @@ const textElementParams: ElementParamDefinition[] = [
 		key: "fontFamily",
 		label: "Font Family",
 		type: "font",
-		default: "Arial",
+		default: "TikTok Sans",
 		keyframable: false,
 	},
 	{
@@ -218,10 +218,11 @@ const textElementParams: ElementParamDefinition[] = [
 		key: "fontWeight",
 		label: "Font Weight",
 		type: "select",
-		default: "normal",
+		default: "500",
 		keyframable: false,
 		options: [
-			{ value: "normal", label: "Normal" },
+			{ value: "normal", label: "Regular" },
+			{ value: "500", label: "Medium" },
 			{ value: "bold", label: "Bold" },
 		],
 	},
@@ -323,6 +324,29 @@ const textElementParams: ElementParamDefinition[] = [
 		min: -100_000,
 		step: 1,
 		dependencies: [{ param: "background.enabled", equals: true }],
+	},
+	{
+		key: "stroke.enabled",
+		label: "Stroke Enabled",
+		type: "boolean",
+		default: DEFAULTS.text.stroke.enabled,
+		keyframable: false,
+	},
+	{
+		key: "stroke.color",
+		label: "Stroke Color",
+		type: "color",
+		default: DEFAULTS.text.stroke.color,
+		dependencies: [{ param: "stroke.enabled", equals: true }],
+	},
+	{
+		key: "stroke.width",
+		label: "Stroke Width",
+		type: "number",
+		default: DEFAULTS.text.stroke.width,
+		min: 0.1,
+		step: 0.5,
+		dependencies: [{ param: "stroke.enabled", equals: true }],
 	},
 ];
 

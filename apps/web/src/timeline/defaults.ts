@@ -28,6 +28,12 @@ const defaultTextBackground = {
 	offsetY: 0,
 };
 
+const defaultTextStroke = {
+	enabled: false,
+	color: "#000000",
+	width: 2,
+};
+
 const defaultTextElement: Omit<TextElement, "id"> = {
 	type: "text",
 	name: "Text",
@@ -38,10 +44,10 @@ const defaultTextElement: Omit<TextElement, "id"> = {
 	params: {
 		content: "Default text",
 		fontSize: 15,
-		fontFamily: "Arial",
+		fontFamily: "TikTok Sans",
 		color: "#ffffff",
 		textAlign: "center",
-		fontWeight: "normal",
+		fontWeight: "500",
 		fontStyle: "normal",
 		textDecoration: "none",
 		letterSpacing: defaultTextLetterSpacing,
@@ -53,6 +59,9 @@ const defaultTextElement: Omit<TextElement, "id"> = {
 		"background.paddingY": defaultTextBackground.paddingY,
 		"background.offsetX": defaultTextBackground.offsetX,
 		"background.offsetY": defaultTextBackground.offsetY,
+		"stroke.enabled": defaultTextStroke.enabled,
+		"stroke.color": defaultTextStroke.color,
+		"stroke.width": defaultTextStroke.width,
 		"transform.positionX": defaultTransform.position.x,
 		"transform.positionY": defaultTransform.position.y,
 		"transform.scaleX": defaultTransform.scaleX,
@@ -80,6 +89,7 @@ export const DEFAULTS = {
 		letterSpacing: defaultTextLetterSpacing,
 		lineHeight: defaultTextLineHeight,
 		background: defaultTextBackground,
+		stroke: defaultTextStroke,
 		element: defaultTextElement,
 	},
 	timeline: {

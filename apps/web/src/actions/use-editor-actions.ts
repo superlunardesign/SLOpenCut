@@ -37,6 +37,8 @@ export function useEditorActions() {
 	const toggleSnapping = useTimelineStore((s) => s.toggleSnapping);
 	const rippleEditingEnabled = useTimelineStore((s) => s.rippleEditingEnabled);
 	const toggleRippleEditing = useTimelineStore((s) => s.toggleRippleEditing);
+	const highlightCursorMode = useTimelineStore((s) => s.highlightCursorMode);
+	const setHighlightCursorMode = useTimelineStore((s) => s.setHighlightCursorMode);
 	const hasTimelineSelection =
 		selectedElements.length > 0 ||
 		selectedKeyframes.length > 0 ||
@@ -352,6 +354,30 @@ export function useEditorActions() {
 		"split-at-2s",
 		() => {
 			splitAtInterval({ intervalSeconds: 2 });
+		},
+		undefined,
+	);
+
+	useActionHandler(
+		"toggle-highlight-cursor-1s",
+		() => {
+			setHighlightCursorMode(highlightCursorMode === "1s" ? null : "1s");
+		},
+		undefined,
+	);
+
+	useActionHandler(
+		"toggle-highlight-cursor-2s",
+		() => {
+			setHighlightCursorMode(highlightCursorMode === "2s" ? null : "2s");
+		},
+		undefined,
+	);
+
+	useActionHandler(
+		"clear-highlight-cursor",
+		() => {
+			setHighlightCursorMode(null);
 		},
 		undefined,
 	);

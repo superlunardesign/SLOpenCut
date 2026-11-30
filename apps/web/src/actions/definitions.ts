@@ -86,6 +86,18 @@ export const ACTIONS = {
 		description: "Split selected clips into 2-second segments",
 		category: "editing",
 	},
+	"toggle-highlight-cursor-1s": {
+		description: "Toggle 1s highlight cutter mode",
+		category: "editing",
+	},
+	"toggle-highlight-cursor-2s": {
+		description: "Toggle 2s highlight cutter mode",
+		category: "editing",
+	},
+	"clear-highlight-cursor": {
+		description: "Return to regular cursor",
+		category: "editing",
+	},
 	"delete-selected": {
 		description: "Delete current selection",
 		category: "editing",
@@ -190,6 +202,9 @@ const ACTION_DEFAULT_SHORTCUTS = [
 	["copy-selected", ["ctrl+c"]],
 	["paste-copied", ["ctrl+v"]],
 	["toggle-snapping", ["n"]],
+	["toggle-highlight-cursor-1s", ["1"]],
+	["toggle-highlight-cursor-2s", ["2"]],
+	["clear-highlight-cursor", ["a"]],
 	["select-all", ["ctrl+a"]],
 	["cancel-interaction", ["escape"]],
 	["duplicate-selected", ["ctrl+d"]],

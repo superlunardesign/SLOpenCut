@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "react";
 import type {
 	EffectElement,
@@ -21,6 +23,8 @@ import {
 	MusicNote03Icon,
 	MagicWand05Icon,
 	DashboardSpeed02Icon,
+	FlipHorizontalIcon,
+	FlipVerticalIcon,
 } from "@hugeicons/core-free-icons";
 import { ElementParamsTab } from "./components/element-params-tab";
 import { TextPresetsBar } from "@/text/components/text-presets-bar";
@@ -28,6 +32,8 @@ import { ClipEffectsTab, StandaloneEffectTab } from "@/effects/components/effect
 import { MasksTab } from "@/masks/components/masks-tab";
 import { SpeedTab } from "@/speed/components/speed-tab";
 import { GraphicTab } from "@/graphics/components/graphic-tab";
+import { Button } from "@/components/ui/button";
+import { useEditor } from "@/editor/use-editor";
 import { OcShapesIcon } from "@/components/icons";
 
 const TRANSFORM_PARAM_KEYS = [
@@ -79,6 +85,69 @@ export type ElementPropertiesConfig = {
 	tabs: PropertiesTabDef[];
 };
 
+function FlipButtons({
+	element,
+	trackId,
+}: {
+	element: VisualElement;
+	trackId: string;
+}) {
+	const editor = useEditor();
+	const scaleX = (element.params["transform.scaleX"] as number | undefined) ?? 1;
+	const scaleY = (element.params["transform.scaleY"] as number | undefined) ?? 1;
+	const isFlippedH = scaleX < 0;
+	const isFlippedV = scaleY < 0;
+
+	const flipH = () => {
+		editor.timeline.updateElements({
+			updates: [
+				{
+					trackId,
+					elementId: element.id,
+					patch: { params: { "transform.scaleX": -scaleX } },
+				},
+			],
+		});
+	};
+
+	const flipV = () => {
+		editor.timeline.updateElements({
+			updates: [
+				{
+					trackId,
+					elementId: element.id,
+					patch: { params: { "transform.scaleY": -scaleY } },
+				},
+			],
+		});
+	};
+
+	return (
+		<div className="flex gap-2 px-3 pt-4">
+			<Button
+				variant={isFlippedH ? "default" : "outline"}
+				size="sm"
+				className="flex flex-1 items-center gap-1.5"
+				onClick={flipH}
+				title="Flip horizontal"
+			>
+				<HugeiconsIcon icon={FlipHorizontalIcon} size={14} />
+				Flip H
+			</Button>
+			<Button
+				variant={isFlippedV ? "default" : "outline"}
+				size="sm"
+				className="flex flex-1 items-center gap-1.5"
+				onClick={flipV}
+				title="Flip vertical"
+			>
+				<HugeiconsIcon icon={FlipVerticalIcon} size={14} />
+				Flip V
+			</Button>
+		</div>
+	);
+}
+
 function buildTransformTab({
 	element,
 }: {
@@ -89,12 +158,15 @@ function buildTransformTab({
 		label: "Transform",
 		icon: <HugeiconsIcon icon={ArrowExpandIcon} size={16} />,
 		content: ({ trackId }) => (
-			<ElementParamsTab
-				element={element}
-				trackId={trackId}
-				paramKeys={TRANSFORM_PARAM_KEYS}
-				sectionKey="transform"
-			/>
+			<>
+				<FlipButtons element={element} trackId={trackId} />
+				<ElementParamsTab
+					element={element}
+					trackId={trackId}
+					paramKeys={TRANSFORM_PARAM_KEYS}
+					sectionKey="transform"
+				/>
+			</>
 		),
 	};
 }

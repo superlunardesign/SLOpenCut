@@ -125,7 +125,7 @@ export function MyAudioView() {
 			return;
 		}
 		audioRef.current?.pause();
-		const audio = new Audio(asset.url);
+		const audio = new Audio(`/api/library/stream/${asset.id}`);
 		audio.addEventListener("ended", () => setPlayingId(null));
 		audio.play().catch(() => setPlayingId(null));
 		audioRef.current = audio;
@@ -138,7 +138,7 @@ export function MyAudioView() {
 			const editor = EditorCore.getInstance();
 			const currentTime = editor.playback.getCurrentTime();
 
-			const res = await fetch(asset.url);
+			const res = await fetch(`/api/library/stream/${asset.id}`);
 			if (!res.ok) throw new Error("Failed to fetch audio");
 			const arrayBuffer = await res.arrayBuffer();
 			const audioCtx = new AudioContext();

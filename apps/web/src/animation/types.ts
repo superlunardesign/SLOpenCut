@@ -11,6 +11,7 @@ export const ANIMATION_PROPERTY_PATHS = [
 	"volume",
 	"color",
 	"background.color",
+	"stroke.color",
 	"background.paddingX",
 	"background.paddingY",
 	"background.offsetX",
@@ -38,7 +39,7 @@ export interface NumericSpec {
 }
 export type AnimationColorPropertyPath = Extract<
 	AnimationPropertyPath,
-	"color" | "background.color"
+	"color" | "background.color" | "stroke.color"
 >;
 export type AnimationNumericPropertyPath = Exclude<
 	AnimationPropertyPath,

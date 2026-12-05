@@ -1,6 +1,6 @@
 import type { TimelineTrack, TimelineElement } from "@/timeline";
 import type { ComputeDropTargetParams, DropTarget } from "@/timeline";
-import { resolveTrackPlacement } from "@/timeline/placement";
+import { canElementGoOnTrack, resolveTrackPlacement } from "@/timeline/placement";
 import { TIMELINE_TRACK_GAP_PX } from "./layout";
 import { getTrackHeight } from "./track-layout";
 import {
@@ -212,6 +212,21 @@ export function computeDropTarget({
 				targetElement,
 			};
 		}
+	}
+
+	// When dragging an existing clip (not dropping from the media library),
+	// stay on the hovered track if its type is compatible — even when there's
+	// overlap. The push/ripple logic in resolveExistingTrackMove will shift
+	// stationary clips to make room. Only create a new track on an external
+	// drop (when overlap means "no space here").
+	if (!isExternalDrop && canElementGoOnTrack({ elementType, trackType: track.type })) {
+		return {
+			trackIndex,
+			isNewTrack: false,
+			insertPosition: null,
+			xPosition,
+			targetElement: EMPTY_TARGET_ELEMENT,
+		};
 	}
 
 	const trackHeight = getTrackHeight({ type: track.type });

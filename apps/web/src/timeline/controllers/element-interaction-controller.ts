@@ -276,14 +276,16 @@ function resolveGroupMoveForDrop({
 	const targetTrack = orderedTracks(tracks)[dropTarget.trackIndex];
 	if (!targetTrack) return null;
 
-	return (
-		resolveGroupMove({
-			group,
-			tracks,
-			anchorStartTime,
-			target: { kind: "existingTrack", anchorTargetTrackId: targetTrack.id },
-		}) ?? newTracksFallback()
-	);
+	// Try to place on the existing track (with push/ripple if there's overlap).
+	// Do NOT fall back to creating a new track — the user is hovering over an
+	// existing layer and expects the clip to stay there. If placement is truly
+	// impossible (e.g. left-side block) the move is a no-op.
+	return resolveGroupMove({
+		group,
+		tracks,
+		anchorStartTime,
+		target: { kind: "existingTrack", anchorTargetTrackId: targetTrack.id },
+	});
 }
 
 // --- Controller ---

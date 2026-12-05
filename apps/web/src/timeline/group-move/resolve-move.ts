@@ -250,6 +250,12 @@ function resolveExistingTrackIdsByElementId({
 
 	const targetTrackIdsByElementId = new Map<string, string>();
 	const usedTrackIds = new Set<string>();
+	// Tracks which target track each SOURCE track maps to. When multiple
+	// members share the same source track (e.g. several clips selected on the
+	// main track), they all map to the same target track instead of scattering
+	// onto separate new layers.
+	const sourceTrackToTargetTrackId = new Map<string, string>();
+
 	const anchorPlacement = getTrackPlacementByDisplayIndex({
 		tracks,
 		displayIndex: anchorTargetDisplayIndex,
@@ -263,6 +269,7 @@ function resolveExistingTrackIdsByElementId({
 		anchorPlacement.trackId,
 	);
 	usedTrackIds.add(anchorPlacement.trackId);
+	sourceTrackToTargetTrackId.set(group.anchor.trackId, anchorPlacement.trackId);
 
 	let upperBoundaryIndex = anchorTargetDisplayIndex;
 	for (
@@ -271,6 +278,15 @@ function resolveExistingTrackIdsByElementId({
 		memberIndex -= 1
 	) {
 		const member = sortedMembers[memberIndex];
+
+		// If this member is from the same source track as an already-mapped
+		// member, reuse that target track rather than finding a new one.
+		const sharedTarget = sourceTrackToTargetTrackId.get(member.trackId);
+		if (sharedTarget !== undefined) {
+			targetTrackIdsByElementId.set(member.elementId, sharedTarget);
+			continue;
+		}
+
 		const targetPlacement = findCompatibleTrackPlacement({
 			tracks,
 			requiredTrackType: getTrackTypeForElementType({
@@ -286,6 +302,7 @@ function resolveExistingTrackIdsByElementId({
 
 		targetTrackIdsByElementId.set(member.elementId, targetPlacement.trackId);
 		usedTrackIds.add(targetPlacement.trackId);
+		sourceTrackToTargetTrackId.set(member.trackId, targetPlacement.trackId);
 		upperBoundaryIndex = targetPlacement.displayIndex;
 	}
 
@@ -296,6 +313,14 @@ function resolveExistingTrackIdsByElementId({
 		memberIndex += 1
 	) {
 		const member = sortedMembers[memberIndex];
+
+		// Same-source-track: reuse the already-mapped target.
+		const sharedTarget = sourceTrackToTargetTrackId.get(member.trackId);
+		if (sharedTarget !== undefined) {
+			targetTrackIdsByElementId.set(member.elementId, sharedTarget);
+			continue;
+		}
+
 		const targetPlacement = findCompatibleTrackPlacement({
 			tracks,
 			requiredTrackType: getTrackTypeForElementType({
@@ -311,6 +336,7 @@ function resolveExistingTrackIdsByElementId({
 
 		targetTrackIdsByElementId.set(member.elementId, targetPlacement.trackId);
 		usedTrackIds.add(targetPlacement.trackId);
+		sourceTrackToTargetTrackId.set(member.trackId, targetPlacement.trackId);
 		lowerBoundaryIndex = targetPlacement.displayIndex;
 	}
 

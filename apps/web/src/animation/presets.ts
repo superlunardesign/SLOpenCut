@@ -11,6 +11,7 @@ export const ALL_ANIMATED_PATHS = [
 	"transform.scaleX",
 	"transform.scaleY",
 	"transform.rotate",
+	"text.characterReveal",
 ] as const;
 
 type AnimationPresetCategory = "enter" | "exit" | "motion";
@@ -160,6 +161,78 @@ export const ENTER_PRESETS: AnimationPreset[] = [
 			};
 		},
 	},
+	{
+		id: "glide-in-top",
+		label: "Glide In Top",
+		category: "enter",
+		applicableTo: ["text", "image", "video", "sticker", "graphic"],
+		buildChannels: ({ element, animDuration }) => {
+			const baseY = (element.params["transform.positionY"] as number | undefined) ?? 0;
+			return {
+				"transform.positionY": channel([
+					key(ticks(0), baseY - 200),
+					key(animDuration, baseY, true),
+				]),
+			};
+		},
+	},
+	{
+		id: "glide-in-bottom",
+		label: "Glide In Bottom",
+		category: "enter",
+		applicableTo: ["text", "image", "video", "sticker", "graphic"],
+		buildChannels: ({ element, animDuration }) => {
+			const baseY = (element.params["transform.positionY"] as number | undefined) ?? 0;
+			return {
+				"transform.positionY": channel([
+					key(ticks(0), baseY + 200),
+					key(animDuration, baseY, true),
+				]),
+			};
+		},
+	},
+	{
+		id: "glide-in-left",
+		label: "Glide In Left",
+		category: "enter",
+		applicableTo: ["text", "image", "video", "sticker", "graphic"],
+		buildChannels: ({ element, animDuration }) => {
+			const baseX = (element.params["transform.positionX"] as number | undefined) ?? 0;
+			return {
+				"transform.positionX": channel([
+					key(ticks(0), baseX - 200),
+					key(animDuration, baseX, true),
+				]),
+			};
+		},
+	},
+	{
+		id: "glide-in-right",
+		label: "Glide In Right",
+		category: "enter",
+		applicableTo: ["text", "image", "video", "sticker", "graphic"],
+		buildChannels: ({ element, animDuration }) => {
+			const baseX = (element.params["transform.positionX"] as number | undefined) ?? 0;
+			return {
+				"transform.positionX": channel([
+					key(ticks(0), baseX + 200),
+					key(animDuration, baseX, true),
+				]),
+			};
+		},
+	},
+	{
+		id: "typewriter",
+		label: "Typewriter",
+		category: "enter",
+		applicableTo: ["text"],
+		buildChannels: ({ animDuration }) => ({
+			"text.characterReveal": channel([
+				key(ticks(0), 0),
+				key(animDuration, 1, true),
+			]),
+		}),
+	},
 ];
 
 export const EXIT_PRESETS: AnimationPreset[] = [
@@ -220,6 +293,70 @@ export const EXIT_PRESETS: AnimationPreset[] = [
 				opacity: channel([
 					key(start, 1),
 					key(element.duration as MediaTime, 0, true),
+				]),
+			};
+		},
+	},
+	{
+		id: "glide-out-top",
+		label: "Glide Out Top",
+		category: "exit",
+		applicableTo: ["text", "image", "video", "sticker", "graphic"],
+		buildChannels: ({ element, animDuration }) => {
+			const baseY = (element.params["transform.positionY"] as number | undefined) ?? 0;
+			const start = mediaTime({ ticks: element.duration - animDuration });
+			return {
+				"transform.positionY": channel([
+					key(start, baseY),
+					key(element.duration as MediaTime, baseY - 200, true),
+				]),
+			};
+		},
+	},
+	{
+		id: "glide-out-bottom",
+		label: "Glide Out Bottom",
+		category: "exit",
+		applicableTo: ["text", "image", "video", "sticker", "graphic"],
+		buildChannels: ({ element, animDuration }) => {
+			const baseY = (element.params["transform.positionY"] as number | undefined) ?? 0;
+			const start = mediaTime({ ticks: element.duration - animDuration });
+			return {
+				"transform.positionY": channel([
+					key(start, baseY),
+					key(element.duration as MediaTime, baseY + 200, true),
+				]),
+			};
+		},
+	},
+	{
+		id: "glide-out-left",
+		label: "Glide Out Left",
+		category: "exit",
+		applicableTo: ["text", "image", "video", "sticker", "graphic"],
+		buildChannels: ({ element, animDuration }) => {
+			const baseX = (element.params["transform.positionX"] as number | undefined) ?? 0;
+			const start = mediaTime({ ticks: element.duration - animDuration });
+			return {
+				"transform.positionX": channel([
+					key(start, baseX),
+					key(element.duration as MediaTime, baseX - 200, true),
+				]),
+			};
+		},
+	},
+	{
+		id: "glide-out-right",
+		label: "Glide Out Right",
+		category: "exit",
+		applicableTo: ["text", "image", "video", "sticker", "graphic"],
+		buildChannels: ({ element, animDuration }) => {
+			const baseX = (element.params["transform.positionX"] as number | undefined) ?? 0;
+			const start = mediaTime({ ticks: element.duration - animDuration });
+			return {
+				"transform.positionX": channel([
+					key(start, baseX),
+					key(element.duration as MediaTime, baseX + 200, true),
 				]),
 			};
 		},

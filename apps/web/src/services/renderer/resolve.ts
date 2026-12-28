@@ -17,7 +17,7 @@ import {
 	getTextMeasurementContext,
 	measureTextElement,
 } from "@/text/measure-element";
-import { resolveColorAtTime, resolveOpacityAtTime } from "@/animation/values";
+import { resolveColorAtTime, resolveOpacityAtTime, resolveNumberAtTime } from "@/animation/values";
 import { resolveTransformAtTime } from "@/rendering/animation-values";
 import { videoCache } from "@/services/video-cache/service";
 import type { CanvasRenderer } from "./canvas-renderer";
@@ -430,6 +430,12 @@ function resolveTextNode({
 			canvasHeight: node.params.canvasHeight,
 			localTime,
 			ctx: getTextMeasurementContext(),
+		}),
+		characterReveal: resolveNumberAtTime({
+			baseValue: 1,
+			animations: node.params.animations,
+			propertyPath: "text.characterReveal",
+			localTime,
 		}),
 	};
 }

@@ -25,7 +25,9 @@ import {
 	DashboardSpeed02Icon,
 	FlipHorizontalIcon,
 	FlipVerticalIcon,
+	MotionIcon,
 } from "@hugeicons/core-free-icons";
+import { AnimateTab } from "@/animation/components/animate-tab";
 import { ElementParamsTab } from "./components/element-params-tab";
 import { TextPresetsBar } from "@/text/components/text-presets-bar";
 import { ClipEffectsTab, StandaloneEffectTab } from "@/effects/components/effects-tab";
@@ -146,6 +148,19 @@ function FlipButtons({
 			</Button>
 		</div>
 	);
+}
+
+function buildAnimateTab({
+	element,
+}: {
+	element: TimelineElement;
+}): PropertiesTabDef {
+	return {
+		id: "animate",
+		label: "Animate",
+		icon: <HugeiconsIcon icon={MotionIcon} size={16} />,
+		content: ({ trackId }) => <AnimateTab element={element} trackId={trackId} />,
+	};
 }
 
 function buildTransformTab({
@@ -310,6 +325,7 @@ function getTextConfig({
 		defaultTab: "text",
 		tabs: [
 			buildTextTab({ element }),
+			buildAnimateTab({ element }),
 			buildTransformTab({ element }),
 			buildBlendingTab({ element }),
 		],
@@ -328,6 +344,7 @@ function getVideoConfig({
 		defaultTab: "transform",
 		tabs: [
 			buildTransformTab({ element }),
+			buildAnimateTab({ element }),
 			...(showAudioTab ? [buildAudioTab({ element })] : []),
 			buildSpeedTab({ element }),
 			buildBlendingTab({ element }),
@@ -346,6 +363,7 @@ function getImageConfig({
 		defaultTab: "transform",
 		tabs: [
 			buildTransformTab({ element }),
+			buildAnimateTab({ element }),
 			buildBlendingTab({ element }),
 			buildMasksTab({ element }),
 			buildClipEffectsTab({ element }),
@@ -362,6 +380,7 @@ function getStickerConfig({
 		defaultTab: "transform",
 		tabs: [
 			buildTransformTab({ element }),
+			buildAnimateTab({ element }),
 			buildBlendingTab({ element }),
 			buildClipEffectsTab({ element }),
 		],

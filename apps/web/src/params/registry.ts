@@ -369,6 +369,10 @@ elementParamRegistry.register({
 	definition: visualElementParams,
 });
 elementParamRegistry.register({
+	key: "lottie",
+	definition: visualElementParams,
+});
+elementParamRegistry.register({
 	key: "graphic",
 	definition: visualElementParams,
 });

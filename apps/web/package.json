@@ -48,6 +48,7 @@
     "eventemitter3": "^5.0.1",
     "feed": "^5.1.0",
     "input-otp": "^1.4.1",
+    "lottie-web": "^5.13.0",
     "lucide-react": "^0.562.0",
     "mediabunny": "^1.29.1",
     "motion": "^12.18.1",

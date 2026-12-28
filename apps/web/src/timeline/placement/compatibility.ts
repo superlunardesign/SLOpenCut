@@ -4,6 +4,7 @@ const ELEMENT_TRACK_MAP: Record<ElementType, TrackType> = {
 	audio: "audio",
 	text: "text",
 	sticker: "graphic",
+	lottie: "graphic",
 	graphic: "graphic",
 	effect: "effect",
 	video: "video",

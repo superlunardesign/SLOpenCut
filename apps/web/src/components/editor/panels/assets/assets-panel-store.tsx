@@ -6,6 +6,7 @@ import {
 	ClosedCaptionIcon,
 	Folder03Icon,
 	FolderLibraryIcon,
+	Gif01Icon,
 	Happy01Icon,
 	HeadphonesIcon,
 	MagicWand05Icon,
@@ -23,6 +24,7 @@ export const TAB_KEYS = [
 	"sounds",
 	"text",
 	"stickers",
+	"lottie",
 	"effects",
 	"transitions",
 	"captions",
@@ -59,6 +61,10 @@ export const tabs = {
 	stickers: {
 		icon: createHugeiconsIcon({ icon: Happy01Icon }),
 		label: "Stickers",
+	},
+	lottie: {
+		icon: createHugeiconsIcon({ icon: Gif01Icon }),
+		label: "Lottie",
 	},
 	effects: {
 		icon: createHugeiconsIcon({ icon: MagicWand05Icon }),

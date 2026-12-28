@@ -9,6 +9,7 @@ import {
 	type CreateVideoElement,
 	type CreateImageElement,
 	type CreateStickerElement,
+	type CreateLottieElement,
 	type CreateUploadAudioElement,
 	type CreateLibraryAudioElement,
 	type TextElement,
@@ -169,6 +170,35 @@ export function buildStickerElement({
 		trimStart: ZERO_MEDIA_TIME,
 		trimEnd: ZERO_MEDIA_TIME,
 		params: buildDefaultElementParams({ type: "sticker" }),
+	};
+}
+
+export function buildLottieElement({
+	animationData,
+	name,
+	startTime,
+	intrinsicWidth,
+	intrinsicHeight,
+	duration,
+}: {
+	animationData: Record<string, unknown>;
+	name?: string;
+	startTime: MediaTime;
+	intrinsicWidth: number;
+	intrinsicHeight: number;
+	duration: MediaTime;
+}): CreateLottieElement {
+	return {
+		type: "lottie",
+		name: name ?? "Lottie Animation",
+		animationData,
+		intrinsicWidth,
+		intrinsicHeight,
+		duration,
+		startTime,
+		trimStart: ZERO_MEDIA_TIME,
+		trimEnd: ZERO_MEDIA_TIME,
+		params: buildDefaultElementParams({ type: "lottie" }),
 	};
 }
 

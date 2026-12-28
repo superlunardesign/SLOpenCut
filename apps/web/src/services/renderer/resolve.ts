@@ -36,6 +36,7 @@ import {
 	type ResolvedGraphicNodeState,
 } from "./nodes/graphic-node";
 import { ImageNode, loadImageSource } from "./nodes/image-node";
+import { LottieNode, loadLottieSource } from "./nodes/lottie-node";
 import { StickerNode, loadStickerSource } from "./nodes/sticker-node";
 import { TextNode, type ResolvedTextNodeState } from "./nodes/text-node";
 import { VideoNode } from "./nodes/video-node";
@@ -81,6 +82,8 @@ async function resolveNode({
 		node.resolved = await resolveImageNode({ node, context });
 	} else if (node instanceof StickerNode) {
 		node.resolved = await resolveStickerNode({ node, context });
+	} else if (node instanceof LottieNode) {
+		node.resolved = await resolveLottieNode({ node, context });
 	} else if (node instanceof GraphicNode) {
 		node.resolved = resolveGraphicNode({ node, context });
 	} else if (node instanceof TextNode) {
@@ -283,6 +286,48 @@ async function resolveStickerNode({
 		source: source.source,
 		sourceWidth,
 		sourceHeight,
+	};
+}
+
+async function resolveLottieNode({
+	node,
+	context,
+}: {
+	node: LottieNode;
+	context: ResolveContext;
+}): Promise<ResolvedVisualSourceNodeState | null> {
+	const { animationId, animationData, intrinsicWidth, intrinsicHeight } =
+		node.params;
+	const source = await loadLottieSource({
+		animationId,
+		animationData,
+		intrinsicWidth,
+		intrinsicHeight,
+	});
+
+	const visualState = resolveVisualState({
+		params: node.params,
+		context,
+		sourceWidth: source.width,
+		sourceHeight: source.height,
+	});
+	if (!visualState) {
+		return null;
+	}
+
+	const frameRate = source.animation.frameRate;
+	const totalFrames = source.animation.totalFrames;
+	const frame = Math.min(
+		Math.max(0, visualState.localTime * frameRate),
+		totalFrames - 1,
+	);
+	source.animation.goToAndStop(frame, true);
+
+	return {
+		...visualState,
+		source: source.canvas,
+		sourceWidth: source.width,
+		sourceHeight: source.height,
 	};
 }
 

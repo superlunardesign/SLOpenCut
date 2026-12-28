@@ -54,7 +54,7 @@ export interface AudioTrack extends BaseTrack {
 
 export interface GraphicTrack extends BaseTrack {
 	type: "graphic";
-	elements: (StickerElement | GraphicElement)[];
+	elements: (StickerElement | LottieElement | GraphicElement)[];
 	hidden: boolean;
 }
 
@@ -148,6 +148,15 @@ export interface StickerElement extends BaseTimelineElement {
 	effects?: Effect[];
 }
 
+export interface LottieElement extends BaseTimelineElement {
+	type: "lottie";
+	animationData: Record<string, unknown>;
+	intrinsicWidth: number;
+	intrinsicHeight: number;
+	hidden?: boolean;
+	effects?: Effect[];
+}
+
 export interface GraphicElement extends BaseTimelineElement {
 	type: "graphic";
 	definitionId: string;
@@ -169,6 +178,7 @@ export type TimelineElement =
 	| ImageElement
 	| TextElement
 	| StickerElement
+	| LottieElement
 	| GraphicElement
 	| EffectElement;
 
@@ -197,6 +207,7 @@ export const VISUAL_ELEMENT_TYPES = elementTypes(
 	"image",
 	"text",
 	"sticker",
+	"lottie",
 	"graphic",
 );
 
@@ -214,6 +225,7 @@ export type CreateVideoElement = Omit<VideoElement, "id">;
 export type CreateImageElement = Omit<ImageElement, "id">;
 export type CreateTextElement = Omit<TextElement, "id">;
 export type CreateStickerElement = Omit<StickerElement, "id">;
+export type CreateLottieElement = Omit<LottieElement, "id">;
 export type CreateGraphicElement = Omit<GraphicElement, "id">;
 export type CreateEffectElement = Omit<EffectElement, "id">;
 export type CreateTimelineElement =
@@ -222,6 +234,7 @@ export type CreateTimelineElement =
 	| CreateImageElement
 	| CreateTextElement
 	| CreateStickerElement
+	| CreateLottieElement
 	| CreateGraphicElement
 	| CreateEffectElement;
 

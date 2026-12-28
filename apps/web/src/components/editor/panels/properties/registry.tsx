@@ -5,6 +5,7 @@ import type {
 	EffectElement,
 	GraphicElement,
 	ImageElement,
+	LottieElement,
 	MaskableElement,
 	RetimableElement,
 	StickerElement,
@@ -387,6 +388,22 @@ function getStickerConfig({
 	};
 }
 
+function getLottieConfig({
+	element,
+}: {
+	element: LottieElement;
+}): ElementPropertiesConfig {
+	return {
+		defaultTab: "transform",
+		tabs: [
+			buildTransformTab({ element }),
+			buildAnimateTab({ element }),
+			buildBlendingTab({ element }),
+			buildClipEffectsTab({ element }),
+		],
+	};
+}
+
 function getGraphicConfig({
 	element,
 }: {
@@ -444,6 +461,8 @@ export function getPropertiesConfig({
 			return getImageConfig({ element });
 		case "sticker":
 			return getStickerConfig({ element });
+		case "lottie":
+			return getLottieConfig({ element });
 		case "graphic":
 			return getGraphicConfig({ element });
 		case "audio":

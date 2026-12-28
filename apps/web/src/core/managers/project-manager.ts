@@ -28,6 +28,7 @@ import { loadFonts } from "@/fonts/google-fonts";
 import { DEFAULTS } from "@/timeline/defaults";
 import { getElementFontFamilies } from "@/timeline/element-utils";
 import { getRaisedProjectFpsForImportedMedia } from "@/fps/utils";
+import { roundMediaTime } from "@/wasm";
 import type { MediaAsset } from "@/media/types";
 
 export interface MigrationState {
@@ -137,7 +138,43 @@ export class ProjectManager {
 		this.editor.scenes.clearScenes();
 
 		try {
-			const result = await storageService.loadProject({ id });
+			let result = await storageService.loadProject({ id });
+
+			if (!result && storageService.getCloudEnabled()) {
+				const serialized = await storageService.loadProjectFromCloud({ id });
+				if (serialized) {
+					const scenes = (serialized.scenes ?? []).map((scene) => ({
+						id: scene.id,
+						name: scene.name,
+						isMain: scene.isMain,
+						tracks: scene.tracks,
+						bookmarks: scene.bookmarks ?? [],
+						createdAt: new Date(scene.createdAt),
+						updatedAt: new Date(scene.updatedAt),
+					}));
+					result = {
+						project: {
+							metadata: {
+								id: serialized.metadata.id,
+								name: serialized.metadata.name,
+								thumbnail: serialized.metadata.thumbnail,
+								duration: serialized.metadata.duration,
+								createdAt: new Date(serialized.metadata.createdAt),
+								updatedAt: new Date(serialized.metadata.updatedAt),
+							},
+							scenes,
+							currentSceneId: serialized.currentSceneId,
+							settings: serialized.settings,
+							version: serialized.version,
+							timelineViewState: serialized.timelineViewState,
+						},
+					};
+					storageService.saveProject({ project: result.project }).catch(
+						() => {},
+					);
+				}
+			}
+
 			if (!result) {
 				throw new Error(`Project with id ${id} not found`);
 			}
@@ -255,6 +292,27 @@ export class ProjectManager {
 		try {
 			await this.ensureStorageMigrations();
 			try {
+				if (storageService.getCloudEnabled()) {
+					try {
+						const cloudMeta =
+							await storageService.loadAllProjectsMetadataFromCloud();
+						this.savedProjects = cloudMeta.map((m) => ({
+							id: m.id,
+							name: m.name,
+							thumbnail: m.thumbnail ?? undefined,
+							duration: roundMediaTime({ time: m.duration }),
+							createdAt: new Date(m.createdAt),
+							updatedAt: new Date(m.updatedAt),
+						}));
+						this.notify();
+						return;
+					} catch (cloudError) {
+						console.warn(
+							"[cloud] Failed to load projects from cloud, falling back to local:",
+							cloudError,
+						);
+					}
+				}
 				const metadata = await storageService.loadAllProjectsMetadata();
 				this.savedProjects = metadata;
 				this.notify();

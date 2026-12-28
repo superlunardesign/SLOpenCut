@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, integer } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
 	id: text("id").primaryKey(),
@@ -55,6 +55,23 @@ export const feedback = pgTable("feedback", {
 		.$defaultFn(() => new Date())
 		.notNull(),
 });
+
+export const cloudProjects = pgTable("cloud_projects", {
+	id: text("id").primaryKey(),
+	userId: text("user_id")
+		.notNull()
+		.references(() => users.id, { onDelete: "cascade" }),
+	name: text("name").notNull(),
+	thumbnail: text("thumbnail"),
+	duration: integer("duration").notNull().default(0),
+	data: text("data").notNull(),
+	createdAt: timestamp("created_at")
+		.$defaultFn(() => new Date())
+		.notNull(),
+	updatedAt: timestamp("updated_at")
+		.$defaultFn(() => new Date())
+		.notNull(),
+}).enableRLS();
 
 export const verifications = pgTable("verifications", {
 	id: text("id").primaryKey(),

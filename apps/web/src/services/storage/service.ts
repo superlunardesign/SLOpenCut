@@ -56,6 +56,7 @@ class StorageService {
 	private savedSoundsAdapter: IndexedDBAdapter<SavedSoundsData>;
 	private config: StorageConfig;
 	private migrationsPromise: Promise<void> | null = null;
+	private cloudEnabled = false;
 
 	constructor() {
 		this.config = {
@@ -165,6 +166,12 @@ class StorageService {
 			key: project.metadata.id,
 			value: serializedProject,
 		});
+
+		if (this.cloudEnabled) {
+			this.saveProjectToCloud({ project, serialized: serializedProject }).catch(
+				() => {},
+			);
+		}
 	}
 
 	async loadProject({
@@ -282,6 +289,9 @@ class StorageService {
 
 	async deleteProject({ id }: { id: string }): Promise<void> {
 		await this.projectsAdapter.remove(id);
+		if (this.cloudEnabled) {
+			this.deleteProjectFromCloud({ id }).catch(() => {});
+		}
 	}
 
 	async saveMediaAsset({
@@ -568,6 +578,67 @@ class StorageService {
 
 	isFullySupported(): boolean {
 		return this.isIndexedDBSupported() && this.isOPFSSupported();
+	}
+
+	setCloudEnabled({ enabled }: { enabled: boolean }): void {
+		this.cloudEnabled = enabled;
+	}
+
+	getCloudEnabled(): boolean {
+		return this.cloudEnabled;
+	}
+
+	async saveProjectToCloud({
+		serialized,
+	}: {
+		project: TProject;
+		serialized: SerializedProject;
+	}): Promise<void> {
+		await fetch(`/api/projects/${serialized.metadata.id}`, {
+			method: "PUT",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(serialized),
+		});
+	}
+
+	async loadProjectFromCloud({
+		id,
+	}: {
+		id: string;
+	}): Promise<SerializedProject | null> {
+		const res = await fetch(`/api/projects/${id}`);
+		if (!res.ok) return null;
+		const { project } = (await res.json()) as { project: SerializedProject };
+		return project;
+	}
+
+	async loadAllProjectsMetadataFromCloud(): Promise<
+		Array<{
+			id: string;
+			name: string;
+			thumbnail: string | null;
+			duration: number;
+			createdAt: string;
+			updatedAt: string;
+		}>
+	> {
+		const res = await fetch("/api/projects");
+		if (!res.ok) return [];
+		const { projects } = (await res.json()) as {
+			projects: Array<{
+				id: string;
+				name: string;
+				thumbnail: string | null;
+				duration: number;
+				createdAt: string;
+				updatedAt: string;
+			}>;
+		};
+		return projects;
+	}
+
+	async deleteProjectFromCloud({ id }: { id: string }): Promise<void> {
+		await fetch(`/api/projects/${id}`, { method: "DELETE" });
 	}
 }
 

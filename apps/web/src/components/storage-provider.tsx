@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useEditor } from "@/editor/use-editor";
 import { storageService } from "@/services/storage/service";
+import { useCloudProjectSync } from "@/services/cloud-projects/use-cloud-project-sync";
 
 interface StorageContextType {
 	isInitialized: boolean;
@@ -36,6 +37,8 @@ export function StorageProvider({ children }: StorageProviderProps) {
 
 	const editor = useEditor();
 	const hasInitialized = useRef(false);
+
+	useCloudProjectSync();
 
 	useEffect(() => {
 		if (hasInitialized.current) return;

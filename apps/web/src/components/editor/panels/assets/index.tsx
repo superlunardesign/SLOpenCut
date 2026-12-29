@@ -9,6 +9,7 @@ import { SettingsView } from "./views/settings";
 import { SoundsView } from "@/sounds/components/assets-view";
 import { StickersView } from "@/stickers/components/assets-view";
 import { LottieView } from "@/lottie/components/assets-view";
+import { BrandView } from "@/brand/components/brand-view";
 import { TextView } from "@/text/components/assets-view";
 import { EffectsView } from "@/effects/components/assets-view";
 import { TranscriptView } from "./views/transcript";
@@ -20,6 +21,7 @@ export function AssetsPanel() {
 	const viewMap: Record<Tab, React.ReactNode> = {
 		media: <MediaView />,
 		library: <LibraryView />,
+		brand: <BrandView />,
 		sounds: <SoundsView />,
 		text: <TextView />,
 		stickers: <StickersView />,

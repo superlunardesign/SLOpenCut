@@ -89,11 +89,14 @@ export function MediaView() {
 		try {
 			await showMediaUploadToast({
 				filesCount: files.length,
-				promise: async () => {
+				run: async (updateProgress) => {
 					const processedAssets = await processMediaAssets({
 						files,
-						onProgress: (progress: { progress: number }) =>
-							setProgress(progress.progress),
+						onProgress: (progress: { progress: number }) => {
+							const pct = progress.progress * 100;
+							setProgress(progress.progress);
+							updateProgress(pct);
+						},
 					});
 					for (const asset of processedAssets) {
 						await editor.media.addMediaAsset({

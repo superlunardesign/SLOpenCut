@@ -19,33 +19,35 @@ function waitForNextPaint(): Promise<void> {
 
 export async function showMediaUploadToast<T extends MediaUploadToastResult>({
 	filesCount,
-	promise,
+	run,
 }: {
 	filesCount: number;
-	promise: Promise<T> | (() => Promise<T>);
+	run: (updateProgress: (percent: number) => void) => Promise<T>;
 }) {
-	const run = typeof promise === "function" ? promise : () => promise;
-	const toastPromise = toast.promise(async () => {
-		await waitForNextPaint();
-		return run();
-	}, {
-		loading: `Uploading ${getAssetLabel({ count: filesCount })}...`,
-		success: ({ uploadedCount, assetNames }) => {
-			if (uploadedCount === 1) {
-				const assetName = assetNames?.[0];
-				return assetName
-					? `${assetName} has been uploaded`
-					: "1 media asset has been uploaded";
-			}
+	const label = getAssetLabel({ count: filesCount });
+	const id = toast.loading(`Uploading ${label}... 0%`);
 
-			if (uploadedCount > 1) {
-				return `${uploadedCount} media assets have been uploaded`;
-			}
+	await waitForNextPaint();
 
-			return "No media assets were uploaded";
-		},
-		error: `Failed to upload ${getAssetLabel({ count: filesCount })}`,
-	});
+	try {
+		const result = await run((percent) => {
+			toast.loading(`Uploading ${label}... ${Math.round(percent)}%`, { id });
+		});
 
-	return toastPromise.unwrap();
+		const { uploadedCount, assetNames } = result;
+		let message: string;
+		if (uploadedCount === 1) {
+			const assetName = assetNames?.[0];
+			message = assetName ? `${assetName} has been uploaded` : "1 media asset has been uploaded";
+		} else if (uploadedCount > 1) {
+			message = `${uploadedCount} media assets have been uploaded`;
+		} else {
+			message = "No media assets were uploaded";
+		}
+		toast.success(message, { id });
+		return result;
+	} catch (error) {
+		toast.error(`Failed to upload ${label}`, { id });
+		throw error;
+	}
 }

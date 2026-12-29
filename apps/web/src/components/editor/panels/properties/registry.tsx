@@ -36,8 +36,10 @@ import { MasksTab } from "@/masks/components/masks-tab";
 import { SpeedTab } from "@/speed/components/speed-tab";
 import { GraphicTab } from "@/graphics/components/graphic-tab";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { useEditor } from "@/editor/use-editor";
 import { OcShapesIcon } from "@/components/icons";
+import { useCaptionSyncStore } from "@/subtitles/caption-sync-store";
 
 const TRANSFORM_PARAM_KEYS = [
 	"transform.positionX",
@@ -268,6 +270,55 @@ function buildClipEffectsTab({
 	};
 }
 
+function ApplyToAllToggle({
+	element,
+	trackId,
+}: {
+	element: TextElement;
+	trackId: string;
+}) {
+	const editor = useEditor();
+	const { applyToAll, setApplyToAll } = useCaptionSyncStore();
+
+	const handleToggle = (checked: boolean) => {
+		setApplyToAll(checked);
+		if (!checked) return;
+
+		// When toggling on, immediately sync current element's style to all others in track
+		const scene = editor.scenes.getActiveSceneOrNull();
+		if (!scene) return;
+		const track = scene.tracks.overlay.find((t) => t.id === trackId);
+		if (!track) return;
+
+		const styleParams: Record<string, unknown> = {};
+		for (const key of TEXT_PARAM_KEYS) {
+			if (key === "content") continue;
+			const val = element.params[key as keyof typeof element.params];
+			if (val !== undefined) styleParams[key] = val;
+		}
+		if (Object.keys(styleParams).length === 0) return;
+
+		const updates = (track.elements as TextElement[])
+			.filter((el) => el.id !== element.id && el.type === "text")
+			.map((el) => ({
+				trackId,
+				elementId: el.id,
+				patch: { params: styleParams } as Partial<TextElement>,
+			}));
+
+		if (updates.length > 0) {
+			editor.timeline.updateElements({ updates });
+		}
+	};
+
+	return (
+		<div className="flex items-center justify-between border-b px-4 py-2">
+			<span className="text-muted-foreground text-xs">Apply to all captions</span>
+			<Switch checked={applyToAll} onCheckedChange={handleToggle} />
+		</div>
+	);
+}
+
 function buildTextTab({ element }: { element: TextElement }): PropertiesTabDef {
 	return {
 		id: "text",
@@ -275,6 +326,7 @@ function buildTextTab({ element }: { element: TextElement }): PropertiesTabDef {
 		icon: <HugeiconsIcon icon={TextFontIcon} size={16} />,
 		content: ({ trackId }) => (
 			<div className="flex flex-col">
+				<ApplyToAllToggle element={element} trackId={trackId} />
 				<div className="px-4 pt-4">
 					<TextPresetsBar element={element} trackId={trackId} />
 				</div>

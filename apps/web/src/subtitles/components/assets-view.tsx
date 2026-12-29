@@ -21,7 +21,7 @@ import type {
 import { transcriptionService } from "@/services/transcription/service";
 import { decodeAudioToFloat32 } from "@/media/audio";
 import { buildCaptionChunks } from "@/transcription/caption";
-import { insertCaptionChunksAsTextTrack } from "@/subtitles/insert";
+import { insertCaptionChunksAsTextTrack, insertWordByWordCaptionsAsTextTrack } from "@/subtitles/insert";
 import { parseSubtitleFile } from "@/subtitles/parse";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -86,6 +86,7 @@ function processingReducer(
 export function Captions() {
 	const [selectedLanguage, setSelectedLanguage] =
 		useState<TranscriptionLanguage>("auto");
+	const [captionStyle, setCaptionStyle] = useState<"sentence" | "word-by-word">("sentence");
 	const [processing, dispatch] = useReducer(processingReducer, IDLE_STATE);
 	const containerRef = useRef<HTMLDivElement>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
@@ -113,7 +114,9 @@ export function Captions() {
 	}: {
 		captions: CaptionChunk[];
 	}): boolean => {
-		const trackId = insertCaptionChunksAsTextTrack({ editor, captions });
+		const trackId = captionStyle === "word-by-word"
+			? insertWordByWordCaptionsAsTextTrack({ editor, captions })
+			: insertCaptionChunksAsTextTrack({ editor, captions });
 		return trackId !== null;
 	};
 
@@ -289,6 +292,20 @@ export function Captions() {
 			>
 				<SectionContent className="flex flex-col gap-4 h-full pt-1">
 					<SectionFields>
+						<SectionField label="Style">
+							<Select
+								value={captionStyle}
+								onValueChange={(value) => setCaptionStyle(value as "sentence" | "word-by-word")}
+							>
+								<SelectTrigger>
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectItem value="sentence">Sentence</SelectItem>
+									<SelectItem value="word-by-word">One word at a time</SelectItem>
+								</SelectContent>
+							</Select>
+						</SectionField>
 						<SectionField label="Language">
 							<Select
 								value={selectedLanguage}

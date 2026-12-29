@@ -200,8 +200,9 @@ async function resolveVideoNode({
 	}
 
 	const scaledClipTime = getSourceTimeAtClipTime({ clipTime, retime: node.params.retime });
+	const sourceClipEnd = node.params.trimStart + getSourceTimeAtClipTime({ clipTime: node.params.duration, retime: node.params.retime });
 	const sourceTimeTicks = node.params.retime?.reverse
-		? node.params.trimEnd - scaledClipTime
+		? sourceClipEnd - scaledClipTime
 		: node.params.trimStart + scaledClipTime;
 	const frame = await videoCache.getFrameAt({
 		mediaId: node.params.mediaId,
@@ -481,8 +482,9 @@ async function resolveBackdropSource({
 }): Promise<BackdropSource | null> {
 	if (node.params.mediaType === "video") {
 		const scaledClipTime = getSourceTimeAtClipTime({ clipTime, retime: node.params.retime });
+		const sourceClipEnd = node.params.trimStart + getSourceTimeAtClipTime({ clipTime: node.params.duration, retime: node.params.retime });
 		const sourceTimeTicks = node.params.retime?.reverse
-			? node.params.trimEnd - scaledClipTime
+			? sourceClipEnd - scaledClipTime
 			: node.params.trimStart + scaledClipTime;
 		const frame = await videoCache.getFrameAt({
 			mediaId: node.params.mediaId,

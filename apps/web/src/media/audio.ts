@@ -400,6 +400,8 @@ export interface AudioClipSource {
 	id: string;
 	sourceKey: string;
 	file: File;
+	/** Pre-decoded AudioBuffer — when present, use it directly instead of decoding from `file`. */
+	preDecodedBuffer?: AudioBuffer;
 	startTime: number;
 	duration: number;
 	trimStart: number;
@@ -458,6 +460,7 @@ async function fetchLibraryAudioClip({
 			id: element.id,
 			sourceKey: element.id,
 			file,
+			...(element.buffer ? { preDecodedBuffer: element.buffer } : {}),
 			startTime: element.startTime / TICKS_PER_SECOND,
 			duration: element.duration / TICKS_PER_SECOND,
 			trimStart: element.trimStart / TICKS_PER_SECOND,

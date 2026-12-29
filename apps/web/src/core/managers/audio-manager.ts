@@ -460,6 +460,7 @@ export class AudioManager {
 		clip: AudioClipSource;
 	}): boolean {
 		return (
+			!!clip.preDecodedBuffer ||
 			this.hasCurveRetime({ clip }) ||
 			hasAnimatedVolume({ element: clip.timelineElement }) ||
 			shouldMaintainPitch({
@@ -577,6 +578,12 @@ export class AudioManager {
 		const existing = this.decodedBuffers.get(clip.sourceKey);
 		if (existing) {
 			return existing;
+		}
+
+		if (clip.preDecodedBuffer) {
+			const promise = Promise.resolve(clip.preDecodedBuffer);
+			this.decodedBuffers.set(clip.sourceKey, promise);
+			return promise;
 		}
 
 		const promise = this.decodeClipBuffer({ clip });

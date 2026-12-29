@@ -14,7 +14,7 @@ export const ALL_ANIMATED_PATHS = [
 	"text.characterReveal",
 ] as const;
 
-type AnimationPresetCategory = "enter" | "exit" | "motion";
+export type AnimationPresetCategory = "enter" | "exit" | "motion";
 
 export interface AnimationPreset {
 	id: string;
@@ -419,6 +419,47 @@ export const MOTION_PRESETS: AnimationPreset[] = [
 	},
 ];
 
+// Active preset IDs are stored as individual string params so they fit ParamValues.
+// Keys: "_ap_enter", "_ap_exit", "_ap_motion"
+function apParamKey(category: AnimationPresetCategory): string {
+	return `_ap_${category}`;
+}
+
+export function isPresetActive(element: TimelineElement, preset: AnimationPreset): boolean {
+	return element.params[apParamKey(preset.category)] === preset.id;
+}
+
+function getTimeRange(
+	category: AnimationPresetCategory,
+	elementDuration: number,
+): [number, number] | null {
+	const mid = elementDuration / 2;
+	if (category === "enter") return [0, mid];
+	if (category === "exit") return [mid, elementDuration];
+	return null; // motion replaces the whole channel
+}
+
+function mergeChannel(
+	existing: ScalarChannel | undefined,
+	incoming: ScalarChannel,
+	range: [number, number] | null,
+): ScalarChannel {
+	if (!existing || range === null) return incoming;
+	const [lo, hi] = range;
+	const kept = existing.keys.filter((k) => k.time < lo || k.time > hi);
+	const merged = [...kept, ...incoming.keys].sort((a, b) => a.time - b.time);
+	return { keys: merged };
+}
+
+function removeKeysInRange(
+	channel: ScalarChannel,
+	range: [number, number],
+): ScalarChannel | null {
+	const [lo, hi] = range;
+	const kept = channel.keys.filter((k) => k.time < lo || k.time > hi);
+	return kept.length === 0 ? null : { keys: kept };
+}
+
 export function applyPresetToElement({
 	element,
 	preset,
@@ -427,12 +468,56 @@ export function applyPresetToElement({
 	element: TimelineElement;
 	preset: AnimationPreset;
 	animDuration: MediaTime;
-}): ElementAnimations {
+}): { animations: ElementAnimations; params: Record<string, string | number | boolean> } {
 	const newChannels = preset.buildChannels({ element, animDuration });
+	const range = getTimeRange(preset.category, element.duration);
+	const existing = element.animations ?? {};
+
+	const merged: ElementAnimations = { ...existing };
+	for (const [path, ch] of Object.entries(newChannels)) {
+		if (!ch) continue;
+		const existingCh = existing[path];
+		const existingScalar = existingCh && "keys" in existingCh ? (existingCh as ScalarChannel) : undefined;
+		merged[path] = mergeChannel(existingScalar, ch, range);
+	}
+
 	return {
-		...(element.animations ?? {}),
-		...newChannels,
+		animations: merged,
+		params: { ...element.params, [apParamKey(preset.category)]: preset.id },
 	};
+}
+
+export function clearPreset({
+	element,
+	preset,
+	animDuration,
+}: {
+	element: TimelineElement;
+	preset: AnimationPreset;
+	animDuration: MediaTime;
+}): { animations: ElementAnimations; params: Record<string, string | number | boolean> } {
+	const paths = Object.keys(preset.buildChannels({ element, animDuration }));
+	const range = getTimeRange(preset.category, element.duration);
+	const existing = element.animations ?? {};
+
+	const next: ElementAnimations = { ...existing };
+	for (const path of paths) {
+		const ch = next[path];
+		if (!ch || !("keys" in ch)) continue;
+		const scalar = ch as ScalarChannel;
+		if (range === null) {
+			delete next[path];
+		} else {
+			const trimmed = removeKeysInRange(scalar, range);
+			if (trimmed) next[path] = trimmed;
+			else delete next[path];
+		}
+	}
+
+	const params = { ...element.params };
+	delete params[apParamKey(preset.category)];
+
+	return { animations: next, params };
 }
 
 export function clearAnimations({

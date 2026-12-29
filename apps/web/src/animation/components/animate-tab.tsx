@@ -13,7 +13,9 @@ import {
 	EXIT_PRESETS,
 	MOTION_PRESETS,
 	applyPresetToElement,
+	clearPreset,
 	clearAnimations,
+	isPresetActive,
 	ALL_ANIMATED_PATHS,
 	type AnimationPreset,
 } from "@/animation/presets";
@@ -66,15 +68,6 @@ const PREVIEW_ANIMATION: Record<string, string> = {
 	breathe: "ap-breathe 2s ease-in-out infinite",
 	typewriter: "ap-typewriter 1.5s steps(20) infinite",
 };
-
-function isPresetActive(element: TimelineElement, preset: AnimationPreset): boolean {
-	if (!element.animations) return false;
-	const channels = preset.buildChannels({
-		element,
-		animDuration: mediaTime({ ticks: Math.round(TICKS_PER_SECOND * 0.5) }),
-	});
-	return Object.keys(channels).some((path) => path in (element.animations ?? {}));
-}
 
 function AnimCard({
 	preset,
@@ -151,20 +144,18 @@ function PresetSection({
 							preset={preset}
 							active={active}
 							onClick={() => {
-								const nextAnimations = active
-									? clearAnimations({
-											element,
-											paths: Object.keys(
-												preset.buildChannels({ element, animDuration }),
-											),
-										})
+								const result = active
+									? clearPreset({ element, preset, animDuration })
 									: applyPresetToElement({ element, preset, animDuration });
 								editor.timeline.updateElements({
 									updates: [
 										{
 											trackId,
 											elementId: element.id,
-											patch: { animations: nextAnimations },
+											patch: {
+												animations: result.animations,
+												params: result.params,
+											},
 										},
 									],
 								});

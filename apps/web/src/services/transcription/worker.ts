@@ -138,7 +138,7 @@ async function handleTranscribe({
 			chunk_length_s: DEFAULT_CHUNK_LENGTH_SECONDS,
 			stride_length_s: DEFAULT_STRIDE_SECONDS,
 			language: language === "auto" ? undefined : language,
-			return_timestamps: true,
+			return_timestamps: "word",
 		});
 
 		if (cancelled) return;
@@ -150,13 +150,40 @@ async function handleTranscribe({
 		const segments: TranscriptionSegment[] = [];
 
 		if (result.chunks) {
+			// With return_timestamps: "word", each chunk is a single word with accurate timing.
+			// Group consecutive words into sentence-level segments while preserving word timestamps.
+			const words: { word: string; start: number; end: number }[] = [];
 			for (const chunk of result.chunks) {
 				if (chunk.timestamp && chunk.timestamp.length >= 2) {
-					segments.push({
-						text: chunk.text,
+					words.push({
+						word: chunk.text,
 						start: chunk.timestamp[0] ?? 0,
 						end: chunk.timestamp[1] ?? chunk.timestamp[0] ?? 0,
 					});
+				}
+			}
+
+			// Build one segment per sentence (split on punctuation) or every N words,
+			// but expose individual word timestamps for accurate caption timing.
+			let segmentWords: typeof words = [];
+			for (let i = 0; i < words.length; i++) {
+				const w = words[i];
+				if (!w) continue;
+				segmentWords.push(w);
+				const isLast = i === words.length - 1;
+				const endsPhrase = /[.!?,;]$/.test(w.word.trim());
+				if (endsPhrase || isLast || segmentWords.length >= 10) {
+					segments.push({
+						text: segmentWords.map((sw) => sw.word).join(""),
+						start: segmentWords[0]?.start ?? 0,
+						end: segmentWords[segmentWords.length - 1]?.end ?? 0,
+						words: segmentWords.map((sw) => ({
+							word: sw.word,
+							start: sw.start,
+							end: sw.end,
+						})),
+					});
+					segmentWords = [];
 				}
 			}
 		}

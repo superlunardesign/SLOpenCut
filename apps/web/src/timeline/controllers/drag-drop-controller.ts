@@ -504,7 +504,7 @@ export class DragDropController {
 
 		await showMediaUploadToast({
 			filesCount: files.length,
-			promise: async () => {
+			run: async () => {
 				const processedAssets = await processMediaAssets({ files });
 
 				// Sequential on purpose: each iteration reads getSceneTracks()

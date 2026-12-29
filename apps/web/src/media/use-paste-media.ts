@@ -63,7 +63,7 @@ export function usePasteMedia() {
 			try {
 				await showMediaUploadToast({
 					filesCount: files.length,
-					promise: async () => {
+					run: async () => {
 						const processedAssets = await processMediaAssets({ files });
 						const startTime = editor.playback.getCurrentTime();
 

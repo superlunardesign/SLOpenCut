@@ -4,6 +4,7 @@ import { storageService } from "@/services/storage/service";
 import { toast } from "sonner";
 import { EditorCore } from "@/core";
 import { buildLibraryAudioElement } from "@/timeline/element-utils";
+import { cacheLibraryAudioBlob } from "@/media/audio";
 import { mediaTimeFromSeconds } from "@/wasm";
 
 interface SoundsStore {
@@ -221,7 +222,9 @@ export const useSoundsStore = create<SoundsStore>((set, get) => ({
 			if (!response.ok)
 				throw new Error(`Failed to download audio: ${response.statusText}`);
 
-			const arrayBuffer = await response.arrayBuffer();
+			const blob = await response.blob();
+			cacheLibraryAudioBlob(audioUrl, blob);
+			const arrayBuffer = await blob.arrayBuffer();
 			const audioContext = new AudioContext();
 			const buffer = await audioContext.decodeAudioData(arrayBuffer);
 

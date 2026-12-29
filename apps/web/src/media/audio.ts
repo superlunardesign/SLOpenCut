@@ -21,6 +21,27 @@ import { mediaSupportsAudio } from "@/media/media-utils";
 import { getSourceTimeAtClipTime, renderRetimedBuffer } from "@/retime";
 import { Input, ALL_FORMATS, BlobSource, AudioBufferSink } from "mediabunny";
 import { TICKS_PER_SECOND } from "@/wasm";
+
+// Cache fetched blobs for library audio so repeated fetch calls (e.g. each
+// time playback starts) don't hit the network again.
+const libraryAudioBlobCache = new Map<string, Promise<Blob>>();
+
+export function cacheLibraryAudioBlob(url: string, blob: Blob): void {
+	if (!libraryAudioBlobCache.has(url)) {
+		libraryAudioBlobCache.set(url, Promise.resolve(blob));
+	}
+}
+
+async function fetchLibraryAudioBlob(url: string): Promise<Blob> {
+	const cached = libraryAudioBlobCache.get(url);
+	if (cached) return cached;
+	const promise = fetch(url).then((r) => {
+		if (!r.ok) throw new Error(`Library audio fetch failed: ${r.status}`);
+		return r.blob();
+	});
+	libraryAudioBlobCache.set(url, promise);
+	return promise;
+}
 import {
 	computeRmsBuckets,
 	type SampleBucket,
@@ -244,12 +265,8 @@ async function resolveAudioBufferForElement({
 
 		if (element.buffer) return element.buffer;
 
-		const response = await fetch(element.sourceUrl);
-		if (!response.ok) {
-			throw new Error(`Library audio fetch failed: ${response.status}`);
-		}
-
-		const arrayBuffer = await response.arrayBuffer();
+		const blob = await fetchLibraryAudioBlob(element.sourceUrl);
+		const arrayBuffer = await blob.arrayBuffer();
 		return await audioContext.decodeAudioData(arrayBuffer.slice(0));
 	} catch (error) {
 		console.warn("Failed to decode audio:", error);
@@ -400,14 +417,9 @@ async function fetchLibraryAudioSource({
 	volume: number;
 }): Promise<AudioMixSource | null> {
 	try {
-		const response = await fetch(element.sourceUrl);
-		if (!response.ok) {
-			throw new Error(`Library audio fetch failed: ${response.status}`);
-		}
-
-		const blob = await response.blob();
+		const blob = await fetchLibraryAudioBlob(element.sourceUrl);
 		const file = new File([blob], `${element.name}.mp3`, {
-			type: "audio/mpeg",
+			type: blob.type || "audio/mpeg",
 		});
 
 		return {
@@ -436,14 +448,9 @@ async function fetchLibraryAudioClip({
 	volume: number;
 }): Promise<AudioClipSource | null> {
 	try {
-		const response = await fetch(element.sourceUrl);
-		if (!response.ok) {
-			throw new Error(`Library audio fetch failed: ${response.status}`);
-		}
-
-		const blob = await response.blob();
+		const blob = await fetchLibraryAudioBlob(element.sourceUrl);
 		const file = new File([blob], `${element.name}.mp3`, {
-			type: "audio/mpeg",
+			type: blob.type || "audio/mpeg",
 		});
 
 		return {

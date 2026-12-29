@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext, useContext, useRef, useCallback } from "react";
 import { useEditor } from "@/editor/use-editor";
 import { useAssetsPanelStore } from "@/components/editor/panels/assets/assets-panel-store";
 import { AudioWaveform, WAVEFORM_GAIN_SAMPLE_COUNT } from "./audio-waveform";
@@ -52,6 +52,8 @@ import { buildWaveformGainSamples, isElementMuted } from "@/timeline/audio-state
 import { getTimelinePixelsPerSecond } from "@/timeline";
 import { buildWaveformSourceKey } from "@/media/waveform-summary";
 import { addMediaTime, type MediaTime, TICKS_PER_SECOND, mediaTimeToSeconds } from "@/wasm";
+import { processMediaAssets } from "@/media/processing";
+import { toast } from "sonner";
 import {
 	getActionDefinition,
 	type TAction,
@@ -336,6 +338,28 @@ export function TimelineElement({
 		}
 	};
 
+	const replaceInputRef = useRef<HTMLInputElement>(null);
+	const editor = useEditor();
+
+	const handleReplaceMedia = useCallback(
+		async (file: File) => {
+			const projectId = editor.project.getActive()?.metadata.id;
+			if (!projectId || !hasMediaId(element)) return;
+			try {
+				const [asset] = await processMediaAssets({ files: [file] });
+				if (!asset) return;
+				const added = await editor.media.addMediaAsset({ projectId, asset });
+				if (!added) return;
+				editor.timeline.updateElements({
+					updates: [{ trackId: track.id, elementId: element.id, patch: { mediaId: added.id } as Partial<typeof element> }],
+				});
+			} catch {
+				toast.error("Failed to replace media");
+			}
+		},
+		[editor, element, track.id],
+	);
+
 	const isMuted = canElementHaveAudio(element) && isElementMuted({ element });
 	const canToggleCurrentSourceAudio =
 		selectedElements.length === 1 &&
@@ -493,10 +517,24 @@ export function TimelineElement({
 							</ContextMenuItem>
 							<ContextMenuItem
 								icon={<HugeiconsIcon icon={Exchange01Icon} />}
-								disabled
+								onClick={(event: React.MouseEvent) => {
+									event.stopPropagation();
+									replaceInputRef.current?.click();
+								}}
 							>
 								Replace media
 							</ContextMenuItem>
+							<input
+								ref={replaceInputRef}
+								type="file"
+								accept="video/*,image/*,audio/*"
+								className="hidden"
+								onChange={(e) => {
+									const file = e.target.files?.[0];
+									if (file) void handleReplaceMedia(file);
+									e.target.value = "";
+								}}
+							/>
 						</>
 					)}
 					<ContextMenuSeparator />

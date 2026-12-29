@@ -82,6 +82,7 @@ export interface SceneTracks {
 export interface RetimeConfig {
 	rate: number;
 	maintainPitch?: boolean;
+	reverse?: boolean;
 }
 
 interface BaseAudioElement extends BaseTimelineElement {

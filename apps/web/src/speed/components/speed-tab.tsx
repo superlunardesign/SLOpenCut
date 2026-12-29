@@ -13,6 +13,7 @@ import {
 	canMaintainPitch,
 } from "@/retime/rate";
 import type { AudioElement, VideoElement } from "@/timeline";
+import { ArrowLeft02Icon } from "@hugeicons/core-free-icons";
 import {
 	Section,
 	SectionContent,
@@ -49,12 +50,14 @@ function parseSpeedInput({ input }: { input: string }): number | null {
 function buildRetime({
 	rate,
 	maintainPitch,
+	reverse,
 }: {
 	rate: number;
 	maintainPitch: boolean;
+	reverse: boolean;
 }) {
-	if (rate === DEFAULT_RETIME_RATE && !maintainPitch) return undefined;
-	return buildConstantRetime({ rate, maintainPitch });
+	if (rate === DEFAULT_RETIME_RATE && !maintainPitch && !reverse) return undefined;
+	return { ...buildConstantRetime({ rate, maintainPitch }), reverse: reverse || undefined };
 }
 
 export function SpeedTab({
@@ -70,19 +73,23 @@ export function SpeedTab({
 	});
 	const isPitchPreserveAvailable = canMaintainPitch({ rate });
 	const maintainPitch = element.retime?.maintainPitch ?? false;
+	const isVideo = element.type === "video";
+	const reverse = isVideo ? (element.retime?.reverse ?? false) : false;
 	const pendingRateRef = useRef(rate);
 
 	const commitRetime = ({
 		rate: nextRate,
 		maintainPitch: nextMaintainPitch,
+		reverse: nextReverse,
 	}: {
 		rate: number;
 		maintainPitch: boolean;
+		reverse: boolean;
 	}) => {
 		editor.timeline.updateElementRetime({
 			trackId,
 			elementId: element.id,
-			retime: buildRetime({ rate: nextRate, maintainPitch: nextMaintainPitch }),
+			retime: buildRetime({ rate: nextRate, maintainPitch: nextMaintainPitch, reverse: nextReverse }),
 		});
 	};
 
@@ -97,14 +104,14 @@ export function SpeedTab({
 						trackId,
 						elementId: element.id,
 						updates: {
-							retime: buildRetime({ rate: nextRate, maintainPitch }),
+							retime: buildRetime({ rate: nextRate, maintainPitch, reverse }),
 						},
 					},
 				],
 			});
 		},
 		onCommit: () => {
-			commitRetime({ rate: pendingRateRef.current, maintainPitch });
+			commitRetime({ rate: pendingRateRef.current, maintainPitch, reverse });
 		},
 	});
 
@@ -134,7 +141,7 @@ export function SpeedTab({
 							onScrub={speedDraft.scrubTo}
 							onScrubEnd={speedDraft.commitScrub}
 							onReset={() =>
-								commitRetime({ rate: DEFAULT_RETIME_RATE, maintainPitch })
+								commitRetime({ rate: DEFAULT_RETIME_RATE, maintainPitch, reverse })
 							}
 							isDefault={rate === DEFAULT_RETIME_RATE}
 						/>
@@ -145,10 +152,21 @@ export function SpeedTab({
 							checked={!maintainPitch}
 							disabled={!isPitchPreserveAvailable}
 							onCheckedChange={(checked) =>
-								commitRetime({ rate, maintainPitch: !checked })
+								commitRetime({ rate, maintainPitch: !checked, reverse })
 							}
 						/>
 					</div>
+					{isVideo && (
+						<div className="flex items-center justify-between">
+							<span className="text-sm">Reverse</span>
+							<Switch
+								checked={reverse}
+								onCheckedChange={(checked) =>
+									commitRetime({ rate, maintainPitch, reverse: checked })
+								}
+							/>
+						</div>
+					)}
 				</SectionFields>
 			</SectionContent>
 		</Section>

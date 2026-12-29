@@ -14,7 +14,7 @@ import {
 	buildElementFromMedia,
 	buildEffectElement,
 } from "@/timeline/element-utils";
-import { AddTrackCommand, InsertElementCommand } from "@/commands/timeline";
+import { AddTrackCommand, InsertElementCommand, UpdateElementsCommand } from "@/commands/timeline";
 import { BatchCommand } from "@/commands";
 import type { Command } from "@/commands/base-command";
 import { computeDropTarget } from "@/timeline/components/drop-target";
@@ -433,7 +433,17 @@ export class DragDropController {
 		dragData: Extract<TimelineDragData, { type: "media" }>;
 	}): void {
 		if (target.targetElement) {
-			// Replace media source — not yet implemented
+			this.config.executeCommand(
+				new UpdateElementsCommand({
+					updates: [
+						{
+							trackId: target.targetElement.trackId,
+							elementId: target.targetElement.elementId,
+							patch: { mediaId: dragData.id } as never,
+						},
+					],
+				}),
+			);
 			return;
 		}
 

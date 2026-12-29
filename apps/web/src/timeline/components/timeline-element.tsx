@@ -345,16 +345,19 @@ export function TimelineElement({
 		async (file: File) => {
 			const projectId = editor.project.getActive()?.metadata.id;
 			if (!projectId || !hasMediaId(element)) return;
+			const id = toast.loading("Replacing media...");
 			try {
 				const [asset] = await processMediaAssets({ files: [file] });
-				if (!asset) return;
+				if (!asset) { toast.dismiss(id); return; }
 				const added = await editor.media.addMediaAsset({ projectId, asset });
-				if (!added) return;
+				if (!added) { toast.dismiss(id); return; }
 				editor.timeline.updateElements({
 					updates: [{ trackId: track.id, elementId: element.id, patch: { mediaId: added.id } as Partial<typeof element> }],
 				});
-			} catch {
-				toast.error("Failed to replace media");
+				toast.success("Media replaced", { id });
+			} catch (err) {
+				console.error("Replace media failed", err);
+				toast.error("Failed to replace media", { id });
 			}
 		},
 		[editor, element, track.id],
